@@ -3,6 +3,8 @@
 Access launch arguments and command-line parameters in React Native iOS and Android apps.
 This package is a rewrite of this: https://github.com/iamolegga/react-native-launch-arguments all credits to the original author.
 
+**[Documentation](https://stefanpopa.github.io/react-native-launch-arguments/)**
+
 ## Installation
 
 ```sh

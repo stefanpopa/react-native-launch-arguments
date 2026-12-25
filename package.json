@@ -39,11 +39,12 @@
   ],
   "scripts": {
     "example": "yarn workspace @adeptus_artifex/react-native-launch-arguments-example",
+    "docs": "yarn workspace @adeptus_artifex/react-native-launch-arguments-docs",
     "test": "jest",
     "typecheck": "tsc",
     "lint": "eslint \"**/*.{js,ts,tsx}\"",
     "clean": "del-cli android/build example/android/build example/android/app/build example/ios/build lib",
-    "prepare": "bob build",
+    "prepare": "bob build --target module && bob build --target commonjs && bob build --target typescript",
     "release": "release-it --only-version"
   },
   "keywords": [
@@ -97,7 +98,8 @@
     "react-native": "*"
   },
   "workspaces": [
-    "example"
+    "example",
+    "docs"
   ],
   "packageManager": "yarn@3.6.1",
   "jest": {
