@@ -25,7 +25,9 @@ The [example app](/example/) demonstrates usage of the library. You need to run 
 
 It is configured to use the local version of the library, so any changes you make to the library's source code will be reflected in the example app. Changes to the library's JavaScript code will be reflected in the example app without a rebuild, but native code changes will require a rebuild of the example app.
 
-If you want to use Android Studio or XCode to edit the native code, you can open the `example/android` or `example/ios` directories respectively in those editors. To edit the Objective-C or Swift files, open `example/ios/ReactNativeLaunchArgumentsExample.xcworkspace` in XCode and find the source files at `Pods > Development Pods > @adeptus_artifex/react-native-launch-arguments`.
+If you want to use Android Studio or XCode to edit the native code, you can open the `example/android` or `example/ios` directories respectively in those editors. To edit the Objective-C files, run `yarn example react-native spm` once after cloning, then open `example/ios/ReactNativeLaunchArgumentsExample.xcodeproj` in XCode and find the source files in the `ReactNativeLaunchArguments` package.
+
+The example app uses Swift Package Manager. The library supports both Swift Package Manager (`Package.swift`) and CocoaPods (`ReactNativeLaunchArguments.podspec`), so keep the two in sync.
 
 To edit the Java or Kotlin files, open `example/android` in Android studio and find the source files at `adeptus-artifex-react-native-launch-arguments` under `Android`.
 

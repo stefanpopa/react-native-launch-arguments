@@ -22,13 +22,13 @@
       "inputs": [
         "package.json",
         "*.podspec",
+        "Package.swift",
         "ios",
         "src/*.ts",
         "src/*.tsx",
         "example/package.json",
         "example/ios",
-        "!example/ios/build",
-        "!example/ios/Pods"
+        "!example/ios/build"
       ],
       "outputs": []
     }

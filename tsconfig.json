@@ -2,7 +2,8 @@
   "compilerOptions": {
     "rootDir": ".",
     "paths": {
-      "@adeptus_artifex/react-native-launch-arguments": ["./src/index"]
+      "@adeptus_artifex/react-native-launch-arguments": ["./src/index"],
+      "@adeptus_artifex/react-native-launch-arguments/mock": ["./src/mock"]
     },
     "allowUnreachableCode": false,
     "allowUnusedLabels": false,

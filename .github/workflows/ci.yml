@@ -140,14 +140,92 @@ jobs:
         with:
           xcode-version: ${{ env.XCODE_VERSION }}
 
-      - name: Install cocoapods
-        if: env.turbo_cache_hit != 1 && steps.cocoapods-cache.outputs.cache-hit != 'true'
-        run: |
-          cd example
-          bundle install
-          bundle exec pod repo update --verbose
-          bundle exec pod install --project-directory=ios
+      - name: Set up Swift packages
+        if: env.turbo_cache_hit != 1
+        run: yarn example react-native spm
 
       - name: Build example for iOS
         run: |
           yarn turbo run build:ios --cache-dir="${{ env.TURBO_CACHE_DIR }}"
+
+  # Builds an app from the official template with every supported React Native version.
+  # Update the versions here and in README.md: https://reactnative.dev/docs/releases
+  compat-android:
+    name: compat-android (${{ matrix.react-native }})
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        react-native: ['0.87', '0.88', '0.89']
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Create app and check types and Jest
+        run: .github/scripts/create-compat-app.sh "${{ matrix.react-native }}" "$RUNNER_TEMP/compat"
+
+      - name: Install JDK
+        uses: actions/setup-java@c5195efecf7bdfc987ee8bae7a71cb8b11521c00 # v4.7.1
+        with:
+          distribution: 'zulu'
+          java-version: '17'
+
+      - name: Finalize Android SDK
+        run: |
+          /bin/bash -c "yes | $ANDROID_HOME/cmdline-tools/latest/bin/sdkmanager --licenses > /dev/null"
+
+      - name: Build app
+        run: |
+          cd "$RUNNER_TEMP/compat/CompatApp/android"
+          ./gradlew :app:assembleRelease --no-daemon --console=plain -PreactNativeArchitectures=arm64-v8a
+
+  compat-ios:
+    name: compat-ios (${{ matrix.react-native }}, ${{ matrix.dependencies }})
+    runs-on: macos-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        react-native: ['0.87', '0.88', '0.89']
+        dependencies: [spm, cocoapods]
+    steps:
+      - name: Checkout
+        uses: actions/checkout@11bd71901bbe5b1630ceea73d27597364c9af683 # v4.2.2
+
+      - name: Setup
+        uses: ./.github/actions/setup
+
+      - name: Create app and check types and Jest
+        run: .github/scripts/create-compat-app.sh "${{ matrix.react-native }}" "$RUNNER_TEMP/compat"
+
+      - name: Use appropriate Xcode version
+        uses: maxim-lobanov/setup-xcode@60606e260d2fc5762a71e64e74b2174e8ea3c8bd # v1.6.0
+        with:
+          xcode-version: latest-stable
+
+      - name: Set up Swift packages
+        if: matrix.dependencies == 'spm'
+        run: |
+          cd "$RUNNER_TEMP/compat/CompatApp"
+          npx react-native spm add --deintegrate --yes
+
+      - name: Install cocoapods
+        if: matrix.dependencies == 'cocoapods'
+        run: |
+          cd "$RUNNER_TEMP/compat/CompatApp"
+          bundle install
+          bundle exec pod install --project-directory=ios
+
+      - name: Build app
+        run: |
+          cd "$RUNNER_TEMP/compat/CompatApp/ios"
+          xcodebuild build \
+            ${{ matrix.dependencies == 'spm' && '-project CompatApp.xcodeproj' || '-workspace CompatApp.xcworkspace' }} \
+            -scheme CompatApp \
+            -configuration Release \
+            -sdk iphonesimulator \
+            -destination 'generic/platform=iOS Simulator' \
+            ARCHS=arm64 \
+            CODE_SIGNING_ALLOWED=NO
